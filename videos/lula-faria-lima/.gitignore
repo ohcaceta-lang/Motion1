@@ -1,0 +1,8 @@
+node_modules/
+package.json
+package-lock.json
+mudo.mp4
+assets/*.wav
+assets/*.mp3
+assets/farialima.webp
+__pycache__/

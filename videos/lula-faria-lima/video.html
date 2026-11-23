@@ -1,0 +1,372 @@
+<!doctype html>
+<html><head><meta charset="utf-8"></head>
+<body>
+<script src="assets/words.js"></script>
+<script src="lib.js"></script>
+<script>
+/* Lula x Faria Lima — estilo "branding-why-storytelling" (EarnEdits): um mundo por frase
+   (HUD técnico, tela de bloqueio, holofote, lousa a giz, jornal, visor REC, painel, busca),
+   com um objeto-herói constante: a placa de rua da Av. Brigadeiro Faria Lima. */
+const A = 'assets/';
+const OURO = '#ffd23f', VERDE = '#19c37d', VERM = '#ff3b3b';
+const N = window.WORDS.length - 1;
+const cut = i => ws(i) - 0.1;
+const C = [0, cut(7), cut(17), cut(23), cut(38), cut(45), cut(66), cut(73), cut(95), cut(108), cut(127)];
+const DUR = Math.ceil((we(N) + 2.0) * 10) / 10;
+C.push(DUR);
+
+/* ---------- peças reutilizáveis ---------- */
+const placa = (pai, css) => { // objeto-herói: placa de rua azul de São Paulo
+  const d = el('div', 'abs', pai, `<div style="font:800 15px Inter;letter-spacing:.12em;opacity:.9">AV. BRIGADEIRO</div><div style="font:400 50px/1 Anton;letter-spacing:.02em">FARIA LIMA</div><div style="font:600 12px Inter;letter-spacing:.1em;opacity:.75;margin-top:4px">PINHEIROS · ITAIM BIBI</div>`);
+  d.style.cssText = `white-space:nowrap;text-align:center;color:#fff;background:#1d4f9e;padding:10px 22px 10px;border-radius:9px;
+    box-shadow:inset 0 0 0 4px #1d4f9e, inset 0 0 0 7px #fff, 0 18px 40px rgba(0,0,0,.55);${css}`;
+  d.dataset.evitar = 'placa'; return d;
+};
+const credito = (s, txt, cor = 'rgba(255,255,255,.75)') => {
+  const d = el('div', 'abs', s.el, txt);
+  d.style.cssText = `left:24px;bottom:22px;font:600 13px Inter;color:${cor};letter-spacing:.02em;white-space:nowrap;text-shadow:0 1px 4px rgba(0,0,0,.6)`;
+  return d;
+};
+const contador = (pai, css) => { const d = el('div', 'abs', pai); d.style.cssText = `left:360px;white-space:nowrap;transform:translate(-50%,-50%);${css}`; return d; };
+const hud = (s, cor, codigo) => { // moldura de diagrama técnico
+  const c = el('div', 'abs', s.el); c.style.cssText = 'inset:0;pointer-events:none';
+  [[34, 70, '0 0'], [686, 70, '1 0'], [34, 1210, '0 1'], [686, 1210, '1 1']].forEach(([x, y, k]) => {
+    const [fx, fy] = k.split(' ').map(Number); const m = el('div', 'abs', c);
+    m.style.cssText = `left:${x - fx * 34}px;top:${y - fy * 34}px;width:34px;height:34px;border:${fy ? '0' : '3px'} solid ${cor};border-width:${fy ? 0 : 3}px ${fx ? 3 : 0}px ${fy ? 3 : 0}px ${fx ? 0 : 3}px`;
+  });
+  const v = el('div', 'abs', c, codigo); v.style.cssText = `left:16px;top:640px;transform:translate(-50%,-50%) rotate(-90deg) translate(50%,0);transform-origin:0 0;font:600 12px Inter;letter-spacing:.35em;color:${cor};white-space:nowrap`;
+  const r = el('div', 'abs', c); r.style.cssText = `left:120px;right:120px;top:1196px;height:12px;background:repeating-linear-gradient(90deg,${cor} 0 2px,transparent 2px 12px);opacity:.7`;
+  return c;
+};
+
+/* ===== Cena 1 — gancho: HUD técnico com a foto real de Lula e callouts ===== */
+{
+  const s = scene(C[0], C[1], 'radial-gradient(ellipse at 50% 35%, #2b2f33 0%, #101214 75%)', 0.02);
+  const grade = shade(s, 'background-image:linear-gradient(rgba(255,255,255,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.06) 1px,transparent 1px);background-size:40px 40px');
+  hud(s, 'rgba(255,255,255,.55)', 'LIVE · SÁB 21.11.2026 · BRASÍLIA → SÃO PAULO');
+  const ft = el('div', 'abs', s.el, `<img src="${A}lula.jpg" style="width:100%;height:100%;object-fit:cover;object-position:50% 12%;filter:grayscale(1) contrast(1.15) brightness(.95)">`);
+  ft.style.cssText = 'left:200px;top:100px;width:320px;height:400px;border:2px solid rgba(255,255,255,.7);overflow:hidden;box-shadow:0 30px 60px rgba(0,0,0,.6)';
+  ft.dataset.evitar = 'foto';
+  const svg = el('div', 'abs', s.el, `<svg width="720" height="600"><path id="c1a" d="M200 200 L130 160 L60 160" stroke="#fff" stroke-width="2" fill="none"/><path id="c1b" d="M520 380 L590 420 L668 420" stroke="${OURO}" stroke-width="2" fill="none"/></svg>`);
+  svg.style.cssText = 'left:0;top:0';
+  const l1 = el('div', 'abs', s.el, 'PRESIDENTE'); l1.style.cssText = 'left:60px;top:136px;font:700 14px Inter;letter-spacing:.2em;color:#fff;white-space:nowrap';
+  const l2 = el('div', 'abs', s.el, 'ALVO: MERCADO'); l2.style.cssText = `right:52px;top:430px;font:700 14px Inter;letter-spacing:.2em;color:${OURO};white-space:nowrap`;
+  const pl = placa(s.el, 'left:360px;top:1040px');
+  const b = bloco(s, 690, [
+    { seq: [0, 1, { font: FONTS.sans(50, 700), color: '#ffffff' }] },
+    { seq: [2, 2, { text: {2:'BRIGA'}, font: FONTS.caps(132), color: OURO, glow: 'rgba(255,210,63,.35)' }] },
+    { seq: [3, 6, { font: FONTS.sans(50, 700), color: '#ffffff' }] },
+  ]);
+  credito(s, 'Foto: Ricardo Stuckert/PR · Wikimedia Commons (CC BY 2.0)');
+  s.updates.push(t => {
+    const p = easeOutExpo(prog(t, 0, 0.6));
+    ft.style.transform = `translateY(${(1 - p) * 60}px) rotate(${(1 - p) * -6}deg)`; ft.style.opacity = p;
+    const q = prog(t, 0.25, 0.75), r = prog(t, ws(5), ws(5) + 0.4);
+    ['c1a', 'c1b'].forEach((id, k) => { const e = document.getElementById(id); const L = e.getTotalLength(); e.style.strokeDasharray = L; e.style.strokeDashoffset = L * (1 - (k ? r : q)); });
+    l1.style.opacity = q; l2.style.opacity = r;
+    const pp = pop(t, ws(5), 0.45); pl.style.transform = `translate(-50%,-50%) scale(${pp}) rotate(${(1 - pp) * 12 - 4}deg)`;
+    grade.style.backgroundPosition = `0 ${t * 20}px`;
+    b[1].extra = tt => `rotate(${Math.sin(tt * 30) * 1.2 * (1 - prog(tt, ws(2), ws(2) + 0.5))}deg)`;
+  });
+}
+
+/* ===== Cena 2 — tela de bloqueio: a notificação da live chega ===== */
+let notif;
+{
+  const s = scene(C[1], C[2], 'linear-gradient(165deg,#0b5d4b 0%,#0c2c4a 55%,#05070d 100%)', 0.0);
+  const glow = shade(s, 'background:radial-gradient(circle at 70% 85%, rgba(255,210,63,.45), transparent 45%), radial-gradient(circle at 15% 20%, rgba(25,195,125,.4), transparent 40%)');
+  const dia = el('div', 'abs', s.el, 'sábado, 21 de novembro'); dia.style.cssText = 'left:360px;top:120px;transform:translateX(-50%);font:600 26px Inter;color:rgba(255,255,255,.85);white-space:nowrap';
+  const hora = el('div', 'abs', s.el, '21/11'); hora.style.cssText = 'left:360px;top:150px;transform:translateX(-50%);font:200 150px/1 Inter;letter-spacing:-.04em;color:#fff;white-space:nowrap';
+  notif = el('div', 'abs', s.el, `<div style="display:flex;align-items:center;gap:14px">
+     <div style="width:54px;height:54px;border-radius:13px;background:${VERM};display:flex;align-items:center;justify-content:center;font:900 13px Inter;color:#fff;letter-spacing:.04em">AO<br>VIVO</div>
+     <div style="flex:1"><div style="display:flex;justify-content:space-between;font:700 19px Inter;color:#111"><span>Live do presidente</span><span style="font-weight:500;color:#777;font-size:15px">agora</span></div>
+     <div style="font:500 17px/1.3 Inter;color:#333;margin-top:3px">Lula fala do ajuste fiscal e manda um recado ao mercado…</div></div></div>`);
+  notif.style.cssText = 'left:40px;top:340px;width:640px;padding:18px 20px;border-radius:26px;background:rgba(255,255,255,.88);box-shadow:0 20px 50px rgba(0,0,0,.35);transform-origin:50% 50%';
+  notif.dataset.evitar = 'notificação';
+  const zStart = C[2] - 0.3;
+  const b = bloco(s, 700, [
+    { seq: [7, 10, { font: FONTS.sans(50, 700), color: '#ffffff', outAt: zStart }, { 10: { color: OURO } }] },
+    { seq: [11, 13, { font: FONTS.sans(50, 700), color: '#ffffff', outAt: zStart }] },
+    { seq: [14, 16, { font: FONTS.sans(50, 700), color: '#ffffff', outAt: zStart }, { 15: { font: FONTS.dms(84, true), color: OURO } }] },
+  ]);
+  s.updates.push(t => {
+    const p = pop(t, ws(10) - 0.15, 0.5);
+    notif.style.transform = `translateY(${(1 - Math.min(p, 1)) * -160}px) scale(${0.9 + 0.1 * p})`; notif.style.opacity = clamp(p * 2);
+    glow.style.transform = `rotate(${(t - C[1]) * 6}deg) scale(1.3)`;
+    // zoom para dentro da notificação (transição motivada para a próxima cena)
+    const z = easeIn(prog(t, zStart, C[2]));
+    if (z > 0) { s.el.style.transformOrigin = '360px 400px'; s.el.style.transform += ` scale(${1 + z * 5})`; s.el.style.filter = `blur(${z * 6}px)`; }
+    else s.el.style.transformOrigin = '50% 50%';
+  });
+}
+
+/* ===== Cena 3 — dentro do card: "bando de YUPPIES da Faria Lima" ===== */
+{
+  const s = scene(C[2], C[3], '#ffffff', 0.025);
+  const card = el('div', 'abs', s.el); card.style.cssText = 'inset:26px;border-radius:34px;overflow:hidden;background:#0a0f14';
+  const im = el('img', 'abs', card); im.src = A + 'farialima.jpg';
+  im.style.cssText = 'left:-30px;top:-40px;width:730px;height:1310px;object-fit:cover;filter:grayscale(1) contrast(1.2) brightness(.42)';
+  const tint = el('div', 'abs', card); tint.style.cssText = 'inset:0;background:linear-gradient(180deg,rgba(11,93,75,.55),rgba(5,7,13,.85));mix-blend-mode:normal';
+  const aspas = el('div', 'abs', s.el, '“'); aspas.style.cssText = `left:360px;top:420px;transform:translate(-50%,-50%);font:900 260px/1 Play;color:${OURO};opacity:.9`;
+  const pl = placa(s.el, 'left:360px;top:930px');
+  const b = bloco(s, 640, [
+    { seq: [17, 18, { font: FONTS.sans(54, 700), color: '#ffffff' }] },
+    { seq: [19, 19, { text: {19:'YUPPIES'}, font: FONTS.caps(150), color: OURO, glow: 'rgba(255,210,63,.4)' }] },
+    { seq: [20, 22, { font: FONTS.sans(54, 700), color: '#ffffff' }] },
+  ]);
+  credito(s, 'Foto: Agent010 · Wikimedia Commons (CC BY-SA 4.0)');
+  s.updates.push(t => {
+    const p = easeOutExpo(prog(t, C[2], C[2] + 0.45));
+    card.style.transform = `scale(${lerp(0.55, 1, p)})`; card.style.borderRadius = lerp(60, 34, p) + 'px';
+    im.style.transform = `scale(${1.15 - (t - C[2]) * 0.03}) translateY(${(t - C[2]) * -10}px)`;
+    const a = pop(t, ws(17) - 0.05, 0.4); aspas.style.transform = `translate(-50%,-50%) scale(${a})`; aspas.style.top = '350px';
+    const q = pop(t, ws(21), 0.45); pl.style.transform = `translate(-50%,-50%) scale(${q}) rotate(${3 - (1 - q) * 14}deg)`;
+    b[1].extra = tt => `scale(${1 + 0.04 * Math.sin((tt - ws(19)) * 9) * (1 - prog(tt, ws(19), ws(19) + 0.9))})`;
+  });
+}
+
+/* ===== Cena 4 — holofote: "não é o sistema FINANCEIRO..." (Lula ao vivo) ===== */
+{
+  const s = scene(C[3], C[4], '#061214', 0.018);
+  bg(s, A + 'spot.jpg', { z0: 1.2, z1: 1.05, py: 20, filter: 'brightness(.8) saturate(1.1)' });
+  shade(s, 'background:linear-gradient(180deg,rgba(0,0,0,.1) 0%,rgba(0,0,0,.45) 100%)');
+  const ft = el('div', 'abs', s.el, `<img src="${A}lula.jpg" style="width:100%;height:100%;object-fit:cover;object-position:50% 10%;filter:grayscale(1) contrast(1.1)">`);
+  ft.style.cssText = `left:360px;top:280px;width:200px;height:200px;border-radius:50%;overflow:hidden;border:5px solid ${VERM};box-shadow:0 0 0 0 rgba(255,59,59,.6)`;
+  ft.dataset.evitar = 'foto';
+  const live = el('div', 'abs', s.el, '● AO VIVO'); live.style.cssText = `left:360px;top:396px;transform:translateX(-50%);background:${VERM};color:#fff;font:800 16px Inter;letter-spacing:.12em;padding:5px 12px;border-radius:6px;white-space:nowrap`;
+  const b = bloco(s, 720, [
+    { seq: [23, 24, { font: FONTS.dms(44, true), color: '#cfe9e6' }] },
+    { seq: [25, 28, { font: FONTS.caps(70), color: '#ffffff' }] },
+    { seq: [29, 29, { text: {29:'FINANCEIRO'}, font: FONTS.caps(112), color: OURO, glow: 'rgba(255,210,63,.3)' }] },
+    { seq: [30, 33, { font: FONTS.caps(70), color: '#ffffff' }] },
+    { seq: [34, 37, { font: FONTS.caps(70), color: '#ffffff' }, { 35: { color: VERDE } }] },
+  ], { lh: 1.36 });
+  credito(s, 'Foto: Ricardo Stuckert/PR · Wikimedia Commons (CC BY 2.0)');
+  s.updates.push(t => {
+    const p = pop(t, C[3] + 0.05, 0.45);
+    ft.style.transform = `translate(-50%,-50%) scale(${p})`;
+    const k = (t * 1.6) % 1; ft.style.boxShadow = `0 0 0 ${k * 26}px rgba(255,59,59,${0.55 * (1 - k)})`;
+    live.style.opacity = clamp(p); live.style.top = (280 + 96) + 'px';
+  });
+}
+
+/* ===== Cena 5 — lousa a giz: "Quem vai me ensinar é o POVO" ===== */
+{
+  const s = scene(C[4], C[5], '#1c1612', 0.02);
+  bg(s, A + 'lousa.jpg', { z0: 1.1, z1: 1.18, filter: 'brightness(.9)' });
+  const b = bloco(s, 560, [
+    { seq: [38, 41, { font: FONTS.hand(76), color: '#f4f4ec', from: '#3d5a48' }] },
+    { seq: [42, 44, { text: {44:'POVO'}, font: FONTS.hand(76), color: '#f4f4ec', from: '#3d5a48' }, { 44: { font: FONTS.hand(150), color: OURO, from: '#3d5a48' } }] },
+  ], {});
+  const giz = el('div', 'abs', s.el, `<svg width="720" height="1280"><path id="g5" d="M250 0 C330 14 430 4 520 12" stroke="${OURO}" stroke-width="7" stroke-linecap="round" fill="none" filter="url(#rough)"/>
+    <path id="g5b" d="M140 0 l26 -36 l26 36 z M146 0 v40 h40 v-40" stroke="#f4f4ec" stroke-width="4" fill="none" stroke-linejoin="round" filter="url(#rough)" opacity=".8"/>
+    <path id="g5c" d="M560 0 c-8 -26 30 -40 34 -12 c4 -28 42 -14 34 12 l-34 34 z" stroke="#f4f4ec" stroke-width="4" fill="none" filter="url(#rough)" opacity=".8"/></svg>`);
+  giz.style.cssText = 'left:0;top:0';
+  s.updates.push(t => {
+    const y = parseFloat(b[1].L.style.top) + 82;
+    const g = document.getElementById('g5'); g.setAttribute('transform', `translate(0 ${y})`);
+    const L = g.getTotalLength(); g.style.strokeDasharray = L; g.style.strokeDashoffset = L * (1 - easeOut(prog(t, we(44) - 0.1, we(44) + 0.35)));
+    [['g5b', 790, ws(42)], ['g5c', 790, ws(43)]].forEach(([id, yy, t0]) => { const e = document.getElementById(id); e.setAttribute('transform', `translate(0 ${yy})`);
+      const l = e.getTotalLength(); e.style.strokeDasharray = l; e.style.strokeDashoffset = l * (1 - prog(t, t0, t0 + 0.6)); });
+  });
+}
+
+/* ===== Cena 6 — jornal: manchete do ajuste fiscal e contador de R$ 50 bi ===== */
+{
+  const s = scene(C[5], C[6], '#d9cdb4', 0.012);
+  bg(s, A + 'jornal.jpg', { z0: 1.08, z1: 1.2, py: -40, filter: 'sepia(.35) brightness(1.02) contrast(.95)' });
+  shade(s, 'background:radial-gradient(ellipse at 50% 50%, rgba(240,230,210,.82) 0%, rgba(240,230,210,.55) 55%, rgba(60,45,25,.35) 100%)');
+  const cab = el('div', 'abs', s.el, `<div style="font:900 52px/1 Play;font-style:normal;letter-spacing:-.01em">O Diário da Avenida</div>
+    <div style="border-top:3px solid #1b140c;border-bottom:1px solid #1b140c;margin-top:10px;padding:4px 0;font:600 13px Inter;letter-spacing:.25em;display:flex;justify-content:space-between"><span>BRASÍLIA</span><span>NOV · 2026</span><span>ECONOMIA</span></div>`);
+  cab.style.cssText = 'left:60px;right:60px;top:120px;color:#1b140c;text-align:center;white-space:nowrap';
+  const pl = placa(s.el, 'left:360px;top:300px;transform-origin:50% 50%');
+  const carimbo = el('div', 'abs', s.el, 'APROVADO NO SENADO');
+  carimbo.style.cssText = `left:360px;top:1010px;white-space:nowrap;font:400 46px Anton;color:#b3131a;border:5px solid #b3131a;padding:0 18px;filter:url(#rough);opacity:0`;
+  carimbo.dataset.evitar = 'carimbo';
+  const A1 = ws(57) - 0.05;
+  const head = { color: '#1b140c', from: '#b8a888', outAt: A1 };
+  bloco(s, 660, [
+    { seq: [45, 47, { font: FONTS.dms(62), ...head }] },
+    { seq: [48, 50, { font: FONTS.dms(62), ...head }] },
+    { seq: [51, 52, { text: {51:'AJUSTE',52:'FISCAL'}, font: FONTS.caps(96), ...head, color: '#b3131a' }] },
+    { seq: [53, 56, { font: FONTS.dms(62), ...head }] },
+  ]);
+  const num = contador(s.el, 'font:400 190px/1 Anton;color:#b3131a');
+  bloco(s, 660, [
+    { seq: [57, 58, { font: FONTS.dms(62), color: '#1b140c', from: '#b8a888' }] },
+    { seq: [59, 61, { font: FONTS.dms(62), color: '#1b140c', from: '#b8a888' }] },
+    { el: num, h: 210 },
+    { seq: [63, 65, { font: FONTS.sans(56, 800), color: '#1b140c', from: '#b8a888' }] },
+  ]);
+  num.dataset.evitar = 'contador';
+  s.updates.push(t => {
+    const q = prog(t, ws(56), ws(56) + 0.18);
+    carimbo.style.opacity = q > 0 && t < A1 + 0.1 ? 0.9 * (1 - prog(t, A1, A1 + 0.15)) : 0;
+    carimbo.style.transform = `translate(-50%,-50%) rotate(-7deg) scale(${q > 0 ? lerp(2.4, 1, easeOutExpo(q)) : 0})`;
+    const p = prog(t, ws(62), we(63));
+    num.textContent = 'R$ ' + Math.round(50 * easeOut(p)) + ' bi'; num.style.opacity = t >= ws(62) - 0.05 ? 1 : 0;
+    num.style.transform = `translate(-50%,-50%) scale(${t >= ws(62) ? 1 + 0.25 * (1 - easeOutExpo(prog(t, ws(62), ws(62) + 0.4))) : 1})`;
+    const pp = pop(t, C[5] + 0.1, 0.5); pl.style.transform = `translate(-50%,-50%) scale(${pp * 0.8}) rotate(${-3 + (1 - pp) * 10}deg)`;
+  });
+}
+
+/* ===== Cena 7 — virada: visor de câmera REC sobre o pregão ===== */
+{
+  const s = scene(C[6], C[7], '#000', 0.03);
+  bg(s, A + 'grafico.jpg', { z0: 1.25, z1: 1.05, px: -30, filter: 'brightness(.5) saturate(1.2) hue-rotate(-10deg)' });
+  shade(s, 'background:radial-gradient(ellipse at 50% 55%, rgba(0,0,0,.1), rgba(0,0,0,.75))');
+  const vis = el('div', 'abs', s.el, `<div style="position:absolute;left:60px;top:90px;width:120px;height:90px;border:2px solid #fff;background-image:linear-gradient(90deg,transparent 39px,#fff 39px,#fff 41px,transparent 41px,transparent 79px,#fff 79px,#fff 81px,transparent 81px),linear-gradient(transparent 29px,#fff 29px,#fff 31px,transparent 31px,transparent 59px,#fff 59px,#fff 61px,transparent 61px)"></div>
+    <div id="rec7" style="position:absolute;right:70px;top:100px;font:800 30px Inter;color:#fff;letter-spacing:.05em"><span style="color:${VERM}">●</span> REC</div>
+    <div style="position:absolute;left:60px;bottom:90px;width:56px;height:26px;border:3px solid #fff;border-radius:4px"><div style="margin:3px;width:30px;height:14px;background:#fff"></div></div>
+    <div id="tc7" style="position:absolute;right:70px;bottom:92px;font:600 22px Inter;color:#fff;letter-spacing:.1em">00:00:00</div>
+    <div style="position:absolute;left:40px;top:60px;right:40px;bottom:60px;border:2px solid rgba(255,255,255,.5)"></div>`);
+  vis.style.cssText = 'inset:0;pointer-events:none';
+  const b = bloco(s, 640, [
+    { seq: [66, 69, { font: FONTS.sans(56, 700), color: '#ffffff' }] },
+    { seq: [70, 71, { font: FONTS.sans(56, 700), color: '#ffffff' }] },
+    { seq: [72, 72, { text: {72:'NERVOSO'}, font: FONTS.caps(150), color: VERM, glow: 'rgba(255,59,59,.45)' }] },
+  ]);
+  const sub = el('div', 'abs', s.el); sub.style.cssText = `height:7px;background:${VERM};left:0;width:0`;
+  s.updates.push(t => {
+    document.getElementById('rec7').style.opacity = Math.floor(t * 2) % 2 ? 0.3 : 1;
+    const f = Math.floor((t - C[6]) * 30); document.getElementById('tc7').textContent = `00:00:${String(Math.floor((t - C[6]))).padStart(2, '0')}:${String(f % 30).padStart(2, '0')}`;
+    const sh = prog(t, ws(72), C[7]) > 0 ? 1 : 0;
+    b[2].extra = tt => sh ? `translate(${Math.sin(tt * 70) * 3}px, ${Math.cos(tt * 53) * 2}px)` : '';
+    s.el.style.transform += sh ? ` translate(${Math.sin(t * 40) * 4}px, ${Math.cos(t * 33) * 4}px)` : '';
+  });
+}
+
+/* ===== Cena 8 — painel de câmbio: dólar a R$ 5,93 ===== */
+{
+  const s = scene(C[7], C[8], '#050806', 0.015);
+  bg(s, A + 'farialima2.jpg', { z0: 1.1, z1: 1.25, px: 30, filter: 'grayscale(1) brightness(.32) contrast(1.2)' });
+  shade(s, 'background:linear-gradient(180deg, rgba(5,40,25,.55), rgba(0,0,0,.8))');
+  const A2 = ws(81) - 0.05;
+  // fase A: polaroid de Lula (quinta, 19/11)
+  const pol = el('div', 'abs', s.el, `<img src="${A}lula.jpg" style="width:220px;height:240px;object-fit:cover;object-position:50% 10%;display:block;filter:contrast(1.05)"><div style="font:700 30px Hand;color:#222;text-align:center;margin-top:8px">quinta, 19/11</div>`);
+  pol.style.cssText = 'left:360px;top:330px;padding:14px 14px 10px;background:#f6f3ea;box-shadow:0 20px 45px rgba(0,0,0,.6)';
+  pol.dataset.evitar = 'foto';
+  bloco(s, 700, [
+    { seq: [73, 74, { font: FONTS.sans(56, 700), color: '#ffffff', outAt: A2 }] },
+    { seq: [75, 77, { font: FONTS.sans(56, 700), color: '#ffffff', outAt: A2 }] },
+    { seq: [78, 80, { font: FONTS.sans(56, 700), color: '#ffffff', outAt: A2 }, { 78: { color: OURO } }] },
+  ]);
+  // fase B: gráfico subindo + contador
+  const graf = el('div', 'abs', s.el, `<svg width="560" height="200"><path d="M0 170 H560 M0 120 H560 M0 70 H560 M0 20 H560" stroke="rgba(255,255,255,.12)" stroke-width="1"/>
+    <path id="g8" d="M0 160 L60 150 L110 158 L170 130 L230 138 L290 110 L340 116 L400 80 L450 88 L510 40 L560 18" stroke="${VERDE}" stroke-width="5" fill="none" stroke-linejoin="round"/>
+    <circle id="d8" r="9" fill="${VERDE}"/></svg>`);
+  graf.style.cssText = 'left:80px;top:255px';
+  graf.dataset.evitar = 'gráfico';
+  const num = contador(s.el, `font:400 180px/1 Anton;color:${VERDE};text-shadow:0 0 30px rgba(25,195,125,.45)`);
+  num.dataset.evitar = 'contador';
+  const usd = el('div', 'abs', s.el, 'US$ 1 = '); usd.style.cssText = 'display:none';
+  bloco(s, 700, [
+    { seq: [81, 83, { font: FONTS.sans(56, 700), color: '#ffffff' }, { 82: { color: VERDE } }] },
+    { el: num, h: 200 },
+    { seq: [89, 91, { font: FONTS.sans(52, 700), color: '#ffffff' }] },
+    { seq: [92, 94, { font: FONTS.sans(52, 700), color: '#ffffff', text: { 93: '19' } }, { 93: { font: FONTS.caps(84), color: OURO } }] },
+  ]);
+  const tag = el('div', 'abs', s.el, 'MAIOR EM 19 MESES'); tag.style.cssText = `left:560px;top:290px;white-space:nowrap;font:800 16px Inter;letter-spacing:.12em;color:#04130b;background:${OURO};padding:6px 12px;border-radius:6px;opacity:0`;
+  credito(s, 'Fotos: Ricardo Stuckert/PR (CC BY 2.0) e Agent010 (CC BY-SA 4.0) · Wikimedia Commons');
+  s.updates.push(t => {
+    const p = pop(t, C[7] + 0.05, 0.5), o = 1 - prog(t, A2 - 0.1, A2 + 0.15);
+    pol.style.transform = `translate(-50%,-50%) rotate(${-5 + (1 - p) * 20}deg) scale(${p})`; pol.style.opacity = o;
+    const g = document.getElementById('g8'), L = g.getTotalLength(), q = easeInOut(prog(t, ws(81), we(88)));
+    g.style.strokeDasharray = L; g.style.strokeDashoffset = L * (1 - q);
+    const pt = g.getPointAtLength(L * q), d = document.getElementById('d8'); d.setAttribute('cx', pt.x); d.setAttribute('cy', pt.y);
+    graf.style.opacity = t >= A2 ? 1 : 0;
+    const c = prog(t, ws(84), we(88)); num.textContent = 'R$ ' + (5.40 + 0.53 * easeOut(c)).toFixed(2).replace('.', ',');
+    num.style.opacity = t >= ws(83) ? 1 : 0;
+    const tg = pop(t, ws(90), 0.4); tag.style.opacity = tg > 0 ? 1 : 0; tag.style.transform = `translate(-50%,-50%) scale(${tg}) rotate(4deg)`;
+  });
+}
+
+/* ===== Cena 9 — HUD sobre as notas: Banco Central vende US$ 1 bi ===== */
+{
+  const s = scene(C[8], C[9], '#000', 0.02);
+  bg(s, A + 'dolares.jpg', { z0: 1.0, z1: 1.2, py: 60, filter: 'brightness(.45) saturate(.6)' });
+  shade(s, 'background:radial-gradient(ellipse at 50% 55%, rgba(0,0,0,.25), rgba(0,0,0,.8))');
+  hud(s, 'rgba(255,210,63,.8)', 'BCB · LEILÃO DE CÂMBIO · 19.11.2026 · US$ 1.000.000.000');
+  const num = contador(s.el, `font:400 190px/1 Anton;color:${OURO};text-shadow:0 0 34px rgba(255,210,63,.4)`);
+  num.dataset.evitar = 'contador';
+  const alvo = el('div', 'abs', s.el, `<svg width="600" height="240"><rect id="r9" x="4" y="4" width="592" height="232" rx="10" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="14 10"/></svg>`);
+  alvo.style.cssText = 'left:60px;top:0;opacity:.85';
+  const lab = el('div', 'abs', s.el, 'INTERVENÇÃO'); lab.style.cssText = `left:80px;top:0;white-space:nowrap;font:800 15px Inter;letter-spacing:.25em;color:#111;background:#fff;padding:4px 10px`;
+  const b = bloco(s, 640, [
+    { seq: [95, 98, { font: FONTS.sans(54, 700), color: '#ffffff' }, { 97: { color: OURO }, 98: { color: OURO } }] },
+    { seq: [99, 99, { font: FONTS.dms(70, true), color: '#ffffff' }] },
+    { el: num, h: 270 },
+    { seq: [104, 107, { font: FONTS.sans(50, 700), color: '#ffffff' }] },
+  ]);
+  s.updates.push(t => {
+    const c = prog(t, ws(100), we(103)); num.style.opacity = t >= ws(100) - 0.05 ? 1 : 0;
+    num.textContent = 'US$ ' + (c < 1 ? Math.round(1000 * easeOut(c)) + ' mi' : '1 bi');
+    const y = parseFloat(num.style.top); alvo.style.top = (y - 120) + 'px'; lab.style.top = (y - 132) + 'px';
+    const r = prog(t, ws(100), ws(100) + 0.5); alvo.style.clipPath = `inset(0 ${100 - r * 100}% 0 0)`; lab.style.opacity = r;
+    document.getElementById('r9').setAttribute('stroke-dashoffset', -t * 40);
+  });
+}
+
+/* ===== Cena 10 — busca: "quem será o ministro da Fazenda?" ===== */
+{
+  const s = scene(C[9], C[10], 'linear-gradient(180deg,#e9edf2 0%,#cfd7e1 100%)', 0.015);
+  shade(s, 'background-image:linear-gradient(rgba(30,50,80,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(30,50,80,.06) 1px,transparent 1px);background-size:48px 48px');
+  const pl = placa(s.el, 'left:360px;top:250px');
+  const A3 = ws(115) - 0.05;
+  const dark = { color: '#0f1b2d', from: '#b7c2d0' };
+  bloco(s, 640, [
+    { seq: [108, 110, { font: FONTS.sans(56, 700), ...dark, outAt: A3 }] },
+    { seq: [111, 113, { font: FONTS.sans(56, 700), ...dark, outAt: A3 }] },
+    { seq: [114, 114, { text: {114:'CÂMARA'}, font: FONTS.caps(130), ...dark, color: '#0b6b4a', outAt: A3 }] },
+  ]);
+  const barra = el('div', 'abs', s.el, `<div style="display:flex;align-items:center;gap:14px"><svg width="30" height="30"><circle cx="12" cy="12" r="9" stroke="#5f6b7a" stroke-width="3" fill="none"/><path d="M19 19 L27 27" stroke="#5f6b7a" stroke-width="3"/></svg><div id="bq" style="font:500 26px Inter;color:#1b2533;white-space:nowrap"></div><div id="cur" style="width:2px;height:32px;background:#1b2533"></div></div>`);
+  barra.style.cssText = 'left:360px;width:620px;padding:22px 26px;background:#fff;border-radius:44px;box-shadow:0 14px 34px rgba(20,40,70,.18);transform:translate(-50%,-50%)';
+  barra.dataset.evitar = 'barra de busca';
+  bloco(s, 640, [
+    { seq: [115, 118, { font: FONTS.sans(56, 700), ...dark }, { 117: { color: '#1d4f9e' }, 118: { color: '#1d4f9e' } }] },
+    { seq: [119, 120, { font: FONTS.dms(64, true), ...dark }] },
+    { el: barra, h: 110 },
+  ]);
+  const q = 'quem será o ministro da Fazenda?';
+  const ty = { t0: ws(121), t1: we(126) };
+  s.updates.push(t => {
+    const pp = pop(t, C[9] + 0.05, 0.5); pl.style.transform = `translate(-50%,-50%) scale(${pp}) rotate(${-3 + Math.sin(t * 2) * 2}deg) translateY(${Math.sin(t * 2.4) * 6}px)`;
+    const b = pop(t, A3, 0.4); barra.style.opacity = t >= A3 ? 1 : 0; barra.style.transform = `translate(-50%,-50%) scale(${b})`;
+    const n = Math.floor(q.length * prog(t, ty.t0, ty.t1)); document.getElementById('bq').textContent = q.slice(0, n);
+    document.getElementById('cur').style.opacity = Math.floor(t * 3) % 2 ? 0 : 1;
+  });
+}
+
+/* ===== Cena 11 — CTA: enquete com cursor + "comenta aí" ===== */
+{
+  const s = scene(C[10], C[11], 'radial-gradient(ellipse at 50% 30%, #ffffff 0%, #dde8f6 70%)', 0.012);
+  const pl = placa(s.el, 'left:360px;top:170px');
+  const poll = el('div', 'abs', s.el, `
+    <div class="op" id="op1" style="display:flex;align-items:center;gap:16px;height:74px;border-radius:16px;background:#f1f4f8;margin-bottom:12px;padding:0 20px;font:800 30px Inter;color:#0f1b2d"><div id="ck1" style="width:34px;height:34px;border-radius:8px;border:3px solid #1d4f9e"></div>TEM RAZÃO <span style="margin-left:auto;font-size:26px">👍</span></div>
+    <div class="op" id="op2" style="display:flex;align-items:center;gap:16px;height:74px;border-radius:16px;background:#f1f4f8;padding:0 20px;font:800 30px Inter;color:#0f1b2d"><div id="ck2" style="width:34px;height:34px;border-radius:8px;border:3px solid #1d4f9e"></div>EXAGEROU <span style="margin-left:auto;font-size:26px">👎</span></div>`);
+  poll.style.cssText = 'left:360px;width:520px;padding:18px;background:#fff;border-radius:24px;box-shadow:0 20px 50px rgba(20,40,70,.22);transform:translate(-50%,-50%)';
+  poll.dataset.evitar = 'enquete';
+  const cursor = el('img', 'abs', s.el); cursor.src = tw('1f446'); cursor.style.cssText = 'width:64px;height:64px;left:0;top:0;filter:drop-shadow(0 6px 10px rgba(0,0,0,.3))';
+  const b = bloco(s, 620, [
+    { seq: [127, 129, { text: {129:'RAZÃO'}, font: FONTS.sans(58, 800), color: '#0f1b2d', from: '#b7c2d0' }, { 129: { font: FONTS.caps(100), color: '#0b6b4a', from: '#b7c2d0' } }] },
+    { seq: [130, 131, { text: {131:'EXAGEROU?'}, font: FONTS.sans(58, 800), color: '#0f1b2d', from: '#b7c2d0' }, { 131: { font: FONTS.caps(100), color: '#b3131a', from: '#b7c2d0' } }] },
+    { el: poll, h: 220 },
+    { seq: [132, 133, { font: FONTS.dms(66, true), color: '#1d4f9e', from: '#b7c2d0' }] },
+  ], { lh: 1.35 });
+  s.updates.push(t => {
+    const pp = pop(t, C[10] + 0.05, 0.5); pl.style.transform = `translate(-50%,-50%) scale(${pp * 0.85}) rotate(${2 + Math.sin(t * 2) * 2}deg)`;
+    const pq = pop(t, we(131) - 0.1, 0.45); poll.style.opacity = pq > 0 ? 1 : 0; poll.style.transform = `translate(-50%,-50%) scale(${pq})`;
+    const y = parseFloat(poll.style.top);
+    const m = easeInOut(prog(t, we(133) + 0.1, we(133) + 0.7));
+    cursor.style.opacity = t > we(133) ? 1 : 0;
+    const cx = lerp(560, 150, m), cy = lerp(y + 160, y - 20, m), click = prog(t, we(133) + 0.75, we(133) + 0.9);
+    cursor.style.transform = `translate(${cx}px, ${cy}px) scale(${1 - 0.15 * Math.sin(click * Math.PI)})`;
+    const on = t > we(133) + 0.8;
+    document.getElementById('ck1').style.background = on ? '#1d4f9e' : 'transparent';
+    document.getElementById('op1').style.background = on ? '#dbe8ff' : '#f1f4f8';
+  });
+}
+
+finalize({ duration: DUR, grain: 0.07, vignette: 0.45, flashes: [[C[1], 0.12], [C[3], 0.12], [C[4], 0.12], [C[5], 0.12], [C[6], 0.18, '255,59,59'], [C[7], 0.12], [C[8], 0.12], [C[9], 0.15], [C[10], 0.12]] });
+</script>
+</body></html>

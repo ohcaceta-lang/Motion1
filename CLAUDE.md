@@ -55,7 +55,8 @@ scripts de render e `descricao_tiktok.txt`. Commit e push na branch indicada pel
 | 14/11/2026 | `videos/alan-ruschel-despedida` (V1) | Cinemático próprio (preto, verde, ouro) | polaroid caindo, rota do voo tracejada, contadores, carimbo, comentário digitando |
 | 14/11/2026 | `videos/alan-ruschel-despedida` (V2) | `insta-trend-documentary-motion` | abertura clara → azul-marinho, cursor + caixa tracejada, cards 3D, pílulas com slide, infográfico de pontos, corte seco com grão, microtipografia de revista |
 | 14/11/2026 | `videos/alan-ruschel-despedida` (V3) | `motion-design-earnedits` | vinho + vinheta, palavras gigantes cortadas, eco de texto, stickers P&B caindo, 16 fps, rodapé de post |
+| 23/11/2026 | `videos/lula-faria-lima` | `branding-why-storytelling-earnedits` | um mundo por frase (HUD técnico com callouts, tela de bloqueio com notificação + zoom para dentro do card, holofote com tipografia condensada empilhada, lousa a giz com doodles, jornal com carimbo, visor REC com tremor, painel de câmbio com gráfico se desenhando, barra de busca digitando, enquete com cursor); objeto-herói constante (placa de rua da Faria Lima) |
 
-Referências ainda **não usadas**: `branding-why-storytelling-earnedits`, `agencia-marketing-exar`,
+Referências ainda **não usadas**: `agencia-marketing-exar`,
 `vender-sem-palavras-insiderforce`, `marca-forte-cynosure`, `corretora-confiavel-pfh`,
 `posicionamento-al-ries-rivinity`, `mcdonalds-imoveis-earnedits`.
